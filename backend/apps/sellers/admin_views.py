@@ -135,11 +135,15 @@ class AdminSellerViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class AdminOrderListView(generics.ListAPIView):
-    queryset = Order.objects.prefetch_related("sub_orders__items", "sub_orders__seller").order_by("-created_at")
+    queryset = (
+        Order.objects.select_related("user")
+        .prefetch_related("sub_orders__items", "sub_orders__seller")
+        .order_by("-created_at")
+    )
     serializer_class = OrderSerializer
     permission_classes = [HasAdminPermission("orders.manage")]
     filterset_fields = ("payment_status", "payment_method")
-    search_fields = ("order_number", "user__email")
+    search_fields = ("order_number", "user__email", "user__full_name")
 
 
 class AdminPaymentListView(generics.ListAPIView):
@@ -228,8 +232,9 @@ class AdminSubOrderTransitionView(APIView):
         serializer.is_valid(raise_exception=True)
         target_status = serializer.validated_data["status"]
 
-        allowed = ALLOWED_SELLER_TRANSITIONS.get(sub_order.status, set())
-        if target_status not in allowed:
+        allowed = dict(ALLOWED_SELLER_TRANSITIONS)
+        allowed[SubOrder.Status.PENDING_PAYMENT] = {SubOrder.Status.CONFIRMED, SubOrder.Status.CANCELLED}
+        if target_status not in allowed.get(sub_order.status, set()):
             return Response(
                 {"detail": f"Invalid transition from {sub_order.status} to {target_status}."},
                 status=status.HTTP_400_BAD_REQUEST,

@@ -106,3 +106,27 @@ class TestAdminFullManagement:
         assert pub.status_code == status.HTTP_200_OK
         assert pub.data["site_name"] == "NovaStore"
         assert pub.data["announcement_text"] == "Mega Sale Live!"
+
+    def test_admin_order_list_includes_customer_info_and_can_approve_pending_payment(self):
+        self.client.force_authenticate(user=self.admin)
+        cust = User.objects.create_user(email="buyer2@example.com", password="Password123!", full_name="Riya", role=User.Role.CUSTOMER)
+        seller = SellerProfile.objects.create(user=self.admin, store_name="Official2", slug="official2", kyc_status="APPROVED")
+        order = Order.objects.create(
+            order_number="ORD-ADM-2",
+            user=cust,
+            shipping_address_snapshot={"city": "Delhi"},
+            subtotal=Decimal("500"),
+            grand_total=Decimal("500"),
+            payment_method="RAZORPAY",
+            idempotency_key="idem-adm-2",
+        )
+        sub = SubOrder.objects.create(
+            sub_order_number="ORD-ADM-2-S1", order=order, seller=seller, status=SubOrder.Status.PENDING_PAYMENT, subtotal=Decimal("500")
+        )
+        res_list = self.client.get("/api/v1/admin/orders/")
+        assert res_list.status_code == status.HTTP_200_OK
+        assert res_list.data["results"][0]["customer_name"] == "Riya"
+
+        approve = self.client.post(f"/api/v1/admin/sub-orders/{sub.id}/transition/", {"status": "CONFIRMED"}, format="json")
+        assert approve.status_code == status.HTTP_200_OK
+        assert approve.data["status"] == "CONFIRMED"

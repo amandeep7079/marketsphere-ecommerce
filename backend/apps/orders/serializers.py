@@ -37,12 +37,16 @@ class SubOrderSerializer(serializers.ModelSerializer):
 
 class OrderSerializer(serializers.ModelSerializer):
     sub_orders = SubOrderSerializer(many=True, read_only=True)
+    customer_name = serializers.CharField(source="user.full_name", read_only=True)
+    customer_email = serializers.EmailField(source="user.email", read_only=True)
 
     class Meta:
         model = Order
         fields = (
             "id",
             "order_number",
+            "customer_name",
+            "customer_email",
             "shipping_address_snapshot",
             "subtotal",
             "discount_total",
