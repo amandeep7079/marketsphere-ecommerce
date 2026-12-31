@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 from apps.audit.services import log_audit_event
 from apps.catalog.models import Product
 from apps.inventory.models import Inventory
+from apps.notifications.models import Notification
 from apps.orders.models import Order, Shipment, SubOrder
 from apps.orders.serializers import OrderSerializer, SubOrderSerializer
 from apps.payments.models import Payment, Refund
@@ -274,6 +275,18 @@ class AdminSubOrderTransitionView(APIView):
         prev = sub_order.status
         sub_order.status = target_status
         sub_order.save()
+
+        if target_status == SubOrder.Status.DELIVERED and sub_order.order.payment_method == Order.PaymentMethod.COD:
+            if not sub_order.order.sub_orders.exclude(status=SubOrder.Status.DELIVERED).exists():
+                sub_order.order.payment_status = Order.PaymentStatus.PAID
+                sub_order.order.save(update_fields=["payment_status", "updated_at"])
+
+        Notification.objects.create(
+            user=sub_order.order.user,
+            title=f"Order {sub_order.order.order_number} Updated",
+            body=f"Your order ({sub_order.sub_order_number}) status is now {target_status}.",
+            metadata={"order_number": sub_order.order.order_number, "status": target_status},
+        )
         log_audit_event(
             actor=request.user,
             action="ADMIN_SUBORDER_TRANSITION",

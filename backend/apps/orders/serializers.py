@@ -1,5 +1,11 @@
 from rest_framework import serializers
-from apps.orders.models import Order, OrderItem, SubOrder
+from apps.orders.models import Order, OrderItem, Shipment, SubOrder
+
+
+class ShipmentInfoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Shipment
+        fields = ("id", "carrier_name", "tracking_number", "status", "shipped_at", "delivered_at")
 
 
 class CheckoutSerializer(serializers.Serializer):
@@ -17,6 +23,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
 class SubOrderSerializer(serializers.ModelSerializer):
     seller_name = serializers.CharField(source="seller.store_name", read_only=True)
     items = OrderItemSerializer(many=True, read_only=True)
+    shipments = ShipmentInfoSerializer(many=True, read_only=True)
 
     class Meta:
         model = SubOrder
@@ -32,6 +39,7 @@ class SubOrderSerializer(serializers.ModelSerializer):
             "tax_total",
             "created_at",
             "items",
+            "shipments",
         )
 
 

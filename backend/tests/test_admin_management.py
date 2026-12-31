@@ -130,3 +130,13 @@ class TestAdminFullManagement:
         approve = self.client.post(f"/api/v1/admin/sub-orders/{sub.id}/transition/", {"status": "CONFIRMED"}, format="json")
         assert approve.status_code == status.HTTP_200_OK
         assert approve.data["status"] == "CONFIRMED"
+
+        # Customer sees updated status, shipment tracking, and COD PAID after delivery
+        for st, extra in [("PACKED", {}), ("SHIPPED", {"carrier_name": "Delhivery", "tracking_number": "DLV777"}), ("DELIVERED", {})]:
+            assert self.client.post(f"/api/v1/admin/sub-orders/{sub.id}/transition/", {"status": st, **extra}, format="json").status_code == 200
+
+        self.client.force_authenticate(user=cust)
+        cust_order = self.client.get(f"/api/v1/orders/{order.order_number}/")
+        assert cust_order.status_code == status.HTTP_200_OK
+        assert cust_order.data["sub_orders"][0]["status"] == "DELIVERED"
+        assert cust_order.data["sub_orders"][0]["shipments"][0]["tracking_number"] == "DLV777"

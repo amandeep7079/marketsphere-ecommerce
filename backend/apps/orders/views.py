@@ -64,7 +64,7 @@ class CustomerOrderListView(generics.ListAPIView):
     def get_queryset(self):
         return (
             Order.objects.filter(user=self.request.user)
-            .prefetch_related("sub_orders__items", "sub_orders__seller")
+            .prefetch_related("sub_orders__items", "sub_orders__shipments", "sub_orders__seller")
             .order_by("-created_at")
         )
 
@@ -77,7 +77,9 @@ class CustomerOrderDetailView(generics.RetrieveAPIView):
     lookup_field = "order_number"
 
     def get_queryset(self):
-        return Order.objects.filter(user=self.request.user).prefetch_related("sub_orders__items", "sub_orders__seller")
+        return Order.objects.filter(user=self.request.user).prefetch_related(
+            "sub_orders__items", "sub_orders__shipments", "sub_orders__seller"
+        )
 
 
 class CustomerSubOrderCancelView(APIView):
