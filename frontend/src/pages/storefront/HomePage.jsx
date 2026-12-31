@@ -8,15 +8,25 @@ const FALLBACK_BANNERS = [
   {
     id: "b1",
     title: "Big Marketplace Tech & Lifestyle Sale",
-    subtitle: "Up to 45% off across verified sellers. Extra 10% off with WELCOME10.",
+    subtitle: "Up to 45% off on Flagship Smartphones, Laptops & Audio. Extra 10% off with WELCOME10.",
+    image_url: "/banners/banner-1.jpg",
     cta_text: "Shop Now",
     cta_link: "/products",
   },
   {
     id: "b2",
-    title: "Upgrade Your Workspace & Audio",
-    subtitle: "Top-rated laptops, ANC headphones, and smart accessories.",
-    cta_text: "Explore Electronics",
+    title: "Fresh Streetwear, Sneakers & Luxury Watches",
+    subtitle: "Discover Nike Air Jordans, tailored cotton shirts, and Swiss-inspired timepieces.",
+    image_url: "/banners/banner-2.jpg",
+    cta_text: "Explore Fashion",
+    cta_link: "/c/fashion",
+  },
+  {
+    id: "b3",
+    title: "Upgrade Your Workspace & Smart Home",
+    subtitle: "Dual-screen laptops, Alexa smart speakers, and insulated daily essentials.",
+    image_url: "/banners/banner-3.jpg",
+    cta_text: "Browse Electronics",
     cta_link: "/c/electronics",
   },
 ];
@@ -29,16 +39,28 @@ export default function HomePage() {
   const [trending, setTrending] = useState([]);
 
   useEffect(() => {
-    api.get("/cms/banners/").then((res) => {
-      if (res.data?.length) setBanners(res.data);
-    }).catch(() => {});
+    api
+      .get("/cms/banners/")
+      .then((res) => {
+        if (res.data?.length) setBanners(res.data);
+      })
+      .catch(() => {});
 
     api.get("/categories/").then((res) => setCategories(res.data || [])).catch(() => {});
     api.get("/products/?ordering=-avg_rating&page_size=4").then((res) => setFeatured(res.data.results || [])).catch(() => {});
     api.get("/products/?ordering=-created_at&page_size=4").then((res) => setTrending(res.data.results || [])).catch(() => {});
   }, []);
 
-  const currentBanner = banners[slide % banners.length] || FALLBACK_BANNERS[0];
+  useEffect(() => {
+    if (banners.length <= 1) return;
+    const timer = setInterval(() => {
+      setSlide((s) => (s + 1) % banners.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [banners.length]);
+
+  const activeIndex = slide % banners.length;
+  const currentBanner = banners[activeIndex] || FALLBACK_BANNERS[0];
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 space-y-10">
@@ -56,40 +78,66 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Promotional Banner Slider */}
-      <section className="relative bg-gradient-to-r from-brand-700 to-brand-900 text-white rounded-2xl p-8 md:p-12 shadow-md overflow-hidden">
-        <div className="max-w-2xl">
-          <h1 className="text-3xl md:text-4xl font-bold mb-3">{currentBanner.title}</h1>
-          <p className="text-brand-50 mb-6">{currentBanner.subtitle}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              to={currentBanner.cta_link || "/products"}
-              className="bg-accent-500 hover:bg-accent-600 text-slate-950 font-semibold px-5 py-2.5 rounded-lg transition"
-            >
-              {currentBanner.cta_text || "Shop Now"}
-            </Link>
-          </div>
+      {/* Promotional Image Slider */}
+      <section className="relative rounded-2xl overflow-hidden shadow-lg bg-slate-900 min-h-[280px] md:min-h-[380px] flex items-center">
+        {currentBanner.image_url && (
+          <img
+            src={currentBanner.image_url}
+            alt={currentBanner.title}
+            className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/65 to-transparent" />
+
+        <div className="relative z-10 p-8 md:p-14 max-w-xl text-white">
+          <span className="inline-block text-xs font-bold uppercase tracking-wider bg-accent-500 text-slate-950 px-2.5 py-1 rounded mb-3">
+            Featured Offer
+          </span>
+          <h1 className="text-3xl md:text-4xl font-bold mb-3 leading-tight">{currentBanner.title}</h1>
+          <p className="text-slate-200 text-sm md:text-base mb-6">{currentBanner.subtitle}</p>
+          <Link
+            to={currentBanner.cta_link || "/products"}
+            className="inline-block bg-accent-500 hover:bg-accent-600 text-slate-950 font-bold px-6 py-3 rounded-lg transition shadow"
+          >
+            {currentBanner.cta_text || "Shop Now"}
+          </Link>
         </div>
 
         {banners.length > 1 && (
-          <div className="absolute bottom-4 right-4 flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Previous banner"
-              onClick={() => setSlide((s) => (s - 1 + banners.length) % banners.length)}
-              className="p-1.5 rounded-full bg-white/15 hover:bg-white/25"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next banner"
-              onClick={() => setSlide((s) => (s + 1) % banners.length)}
-              className="p-1.5 rounded-full bg-white/15 hover:bg-white/25"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+          <>
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
+              {banners.map((b, idx) => (
+                <button
+                  key={b.id || idx}
+                  type="button"
+                  aria-label={`Slide ${idx + 1}`}
+                  onClick={() => setSlide(idx)}
+                  className={`h-2 rounded-full transition-all ${
+                    idx === activeIndex ? "w-6 bg-accent-500" : "w-2 bg-white/50 hover:bg-white/80"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="absolute bottom-4 right-4 z-10 flex items-center gap-2 text-white">
+              <button
+                type="button"
+                aria-label="Previous banner"
+                onClick={() => setSlide((s) => (s - 1 + banners.length) % banners.length)}
+                className="p-2 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm transition"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next banner"
+                onClick={() => setSlide((s) => (s + 1) % banners.length)}
+                className="p-2 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm transition"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </>
         )}
       </section>
 
