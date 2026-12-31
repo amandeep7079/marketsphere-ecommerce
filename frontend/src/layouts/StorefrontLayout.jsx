@@ -18,6 +18,7 @@ import api from "../api/client";
 import BrandLogo from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/WishlistContext";
 
 const DEFAULT_SETTINGS = {
   site_name: "MarketSphere",
@@ -63,6 +64,7 @@ const DEFAULT_SETTINGS = {
 export default function StorefrontLayout() {
   const { user, logout } = useAuth();
   const { itemCount } = useCart();
+  const { wishlistCount } = useWishlist();
   const navigate = useNavigate();
 
   const [site, setSite] = useState(DEFAULT_SETTINGS);
@@ -151,11 +153,18 @@ export default function StorefrontLayout() {
           </form>
 
           <nav className="ml-auto flex items-center gap-3 md:gap-5 text-sm font-medium">
+            {user && (
+              <Link to="/account/wishlist" className="hidden md:flex items-center gap-1.5 hover:text-accent-500 transition">
+                <Heart className="w-4 h-4" /> <span>Wishlist</span>
+                {wishlistCount > 0 && (
+                  <span className="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Link>
+            )}
             {user?.role === "CUSTOMER" && (
               <>
-                <Link to="/account/wishlist" className="hidden md:flex items-center gap-1.5 hover:text-accent-500 transition">
-                  <Heart className="w-4 h-4" /> <span>Wishlist</span>
-                </Link>
                 <Link to="/account/orders" className="hidden md:flex items-center gap-1.5 hover:text-accent-500 transition">
                   <Package className="w-4 h-4" /> <span>Orders</span>
                 </Link>

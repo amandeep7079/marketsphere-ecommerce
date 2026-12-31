@@ -1,5 +1,5 @@
 from django.shortcuts import get_object_or_404
-from rest_framework import status
+from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -145,9 +145,9 @@ class CartRemoveCouponView(APIView):
 
 
 class WishlistListCreateView(APIView):
-    """List or add products to the authenticated customer's wishlist."""
+    """List or add products to the authenticated user's wishlist."""
 
-    permission_classes = [IsCustomer]
+    permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
         product_ids = WishlistItem.objects.filter(user=request.user).values_list("product_id", flat=True)
@@ -168,9 +168,9 @@ class WishlistListCreateView(APIView):
 
 
 class WishlistDeleteView(APIView):
-    """Remove a product from the authenticated customer's wishlist."""
+    """Remove a product from the authenticated user's wishlist."""
 
-    permission_classes = [IsCustomer]
+    permission_classes = [permissions.IsAuthenticated]
 
     def delete(self, request, product_id):
         WishlistItem.objects.filter(user=request.user, product_id=product_id).delete()

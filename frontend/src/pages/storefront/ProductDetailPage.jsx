@@ -5,6 +5,7 @@ import api from "../../api/client";
 import ProductCard from "../../components/ProductCard";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
+import { useWishlist } from "../../context/WishlistContext";
 
 const RECENT_KEY = "marketsphere_recently_viewed";
 
@@ -13,6 +14,7 @@ export default function ProductDetailPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { addToCart } = useCart();
+  const { isWishlisted, toggleWishlist } = useWishlist();
 
   const [product, setProduct] = useState(null);
   const [selectedVariant, setSelectedVariant] = useState(null);
@@ -22,7 +24,6 @@ export default function ProductDetailPage() {
   const [reviews, setReviews] = useState([]);
   const [reviewForm, setReviewForm] = useState({ rating: 5, title: "", comment: "" });
   const [reviewMsg, setReviewMsg] = useState("");
-  const [wishlisted, setWishlisted] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -74,17 +75,15 @@ export default function ProductDetailPage() {
     loadReviews();
   }, [slug]);
 
+  const wishlisted = product ? isWishlisted(product.id) : false;
+
   const handleWishlist = async () => {
     if (!user) {
       navigate("/login");
       return;
     }
-    if (wishlisted) {
-      await api.delete(`/wishlist/${product.id}/`);
-      setWishlisted(false);
-    } else {
-      await api.post("/wishlist/", { product_id: product.id });
-      setWishlisted(true);
+    if (product) {
+      await toggleWishlist(product.id);
     }
   };
 

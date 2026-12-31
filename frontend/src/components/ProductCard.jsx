@@ -1,16 +1,35 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { Star } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Heart, Star } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { useWishlist } from "../context/WishlistContext";
 
 export default function ProductCard({ product }) {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { isWishlisted, toggleWishlist } = useWishlist();
+
   const price = Number(product.min_price || 0);
   const mrp = Number(product.mrp || 0);
   const discount = mrp > price && mrp > 0 ? Math.round(((mrp - price) / mrp) * 100) : 0;
+  const wishlisted = product.id ? isWishlisted(product.id) : false;
+
+  const handleWishlist = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    if (product.id) {
+      await toggleWishlist(product.id);
+    }
+  };
 
   return (
     <Link
       to={`/p/${product.slug}`}
-      className="group bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-md transition flex flex-col"
+      className="group bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-md transition flex flex-col relative"
     >
       <div className="aspect-square bg-slate-100 relative overflow-hidden">
         {product.primary_image ? (
@@ -24,6 +43,21 @@ export default function ProductCard({ product }) {
             No Image
           </div>
         )}
+
+        {product.id && (
+          <button
+            type="button"
+            aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+            onClick={handleWishlist}
+            className={`absolute top-2 right-2 p-2 rounded-full shadow-sm transition ${wishlisted
+                ? "bg-red-50 text-red-600 hover:bg-red-100"
+                : "bg-white/90 text-slate-500 hover:text-red-600 hover:bg-white"
+              }`}
+          >
+            <Heart className={`w-4 h-4 ${wishlisted ? "fill-current" : ""}`} />
+          </button>
+        )}
+
         {!product.in_stock && (
           <span className="absolute top-2 left-2 bg-slate-900/80 text-white text-[11px] font-semibold px-2 py-0.5 rounded">
             Out of Stock

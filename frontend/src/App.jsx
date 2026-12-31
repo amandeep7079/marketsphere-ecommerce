@@ -86,7 +86,7 @@ export default function App() {
         <Route
           path="/account/wishlist"
           element={
-            <ProtectedRoute allowedRoles={["CUSTOMER"]}>
+            <ProtectedRoute allowedRoles={["CUSTOMER", "SELLER", "ADMIN"]}>
               <WishlistPage />
             </ProtectedRoute>
           }
