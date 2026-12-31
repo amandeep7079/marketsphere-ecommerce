@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Lock, Mail, Phone, ShoppingBag, Sparkles, Tag, User } from "lucide-react";
+import BrandLogo from "../../components/BrandLogo";
 import { useAuth } from "../../context/AuthContext";
 
 export default function RegisterPage() {
@@ -43,8 +44,8 @@ export default function RegisterPage() {
         {/* Left Brand Panel */}
         <div className="md:col-span-2 bg-gradient-to-br from-brand-900 via-brand-700 to-brand-800 text-white p-8 flex flex-col justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold mb-6">
-              <ShoppingBag className="w-4 h-4 text-accent-500" /> MarketSphere
+            <div className="mb-6">
+              <BrandLogo size="sm" />
             </div>
             <h2 className="text-2xl font-bold leading-snug mb-3">Join MarketSphere Today</h2>
             <p className="text-sm text-blue-100 leading-relaxed">

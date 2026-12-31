@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import api from "../api/client";
+import BrandLogo from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 
@@ -112,18 +113,8 @@ export default function StorefrontLayout() {
       {/* Main Header */}
       <header className="bg-gradient-to-r from-brand-900 via-brand-700 to-brand-800 text-white shadow-md sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-            <div className="bg-accent-500 text-slate-950 p-2 rounded-xl shadow-sm group-hover:scale-105 transition">
-              <ShoppingBag className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-lg md:text-xl font-extrabold tracking-tight leading-none">{site.site_name}</div>
-              {site.tagline && (
-                <div className="text-[10px] text-blue-200 font-medium tracking-wide hidden sm:block">
-                  {site.tagline}
-                </div>
-              )}
-            </div>
+          <Link to="/" className="shrink-0 group">
+            <BrandLogo siteName={site.site_name} tagline={site.tagline} />
           </Link>
 
           <form onSubmit={handleSearch} className="flex-1 max-w-2xl relative hidden sm:block">
@@ -241,10 +232,7 @@ export default function StorefrontLayout() {
       <footer className="bg-slate-950 text-slate-300 mt-16 border-t border-slate-800">
         <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-3 md:col-span-2">
-            <div className="flex items-center gap-2 text-white text-xl font-bold">
-              <ShoppingBag className="w-6 h-6 text-accent-500" />
-              <span>{site.site_name}</span>
-            </div>
+            <BrandLogo siteName={site.site_name} size="md" />
             <p className="text-sm text-slate-400 leading-relaxed max-w-md">{site.footer_about}</p>
             <div className="pt-2 space-y-1.5 text-xs text-slate-400">
               {site.support_email && (
