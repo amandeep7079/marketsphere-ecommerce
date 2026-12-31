@@ -2,8 +2,8 @@ import React, { useEffect, useState } from "react";
 import api from "../../api/client";
 
 const STATUS_TABS = [
+  { key: "PENDING", label: "Pending Approval" },
   { key: "ALL", label: "All Orders" },
-  { key: "PLACED", label: "Pending Approval" },
   { key: "CONFIRMED", label: "Approved" },
   { key: "PACKED", label: "Packed" },
   { key: "SHIPPED", label: "Shipped" },
@@ -14,7 +14,7 @@ const STATUS_TABS = [
 export default function AdminOrdersRefundsPage() {
   const [orders, setOrders] = useState([]);
   const [refunds, setRefunds] = useState([]);
-  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("PENDING");
   const [tracking, setTracking] = useState({});
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
@@ -50,10 +50,15 @@ export default function AdminOrdersRefundsPage() {
     }
   };
 
+  const isPendingStatus = (st) => st === "PLACED" || st === "PENDING_PAYMENT";
+
   const filteredOrders = orders.filter((o) => {
     if (statusFilter === "ALL") return true;
+    if (statusFilter === "PENDING") return (o.sub_orders || []).some((s) => isPendingStatus(s.status));
     return (o.sub_orders || []).some((s) => s.status === statusFilter);
   });
+
+  const pendingCount = orders.filter((o) => (o.sub_orders || []).some((s) => isPendingStatus(s.status))).length;
 
   return (
     <div className="space-y-8">
@@ -76,6 +81,11 @@ export default function AdminOrdersRefundsPage() {
               }`}
             >
               {tab.label}
+              {tab.key === "PENDING" && pendingCount > 0 && (
+                <span className="ml-1.5 bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-full text-[10px] font-bold">
+                  {pendingCount}
+                </span>
+              )}
             </button>
           ))}
         </div>
