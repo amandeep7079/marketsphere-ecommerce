@@ -208,7 +208,11 @@ export default function ProductDetailPage() {
                       <button
                         key={v.id}
                         type="button"
-                        onClick={() => setSelectedVariant(v)}
+                        onClick={() => {
+                          setSelectedVariant(v);
+                          const varImg = product.images?.find((img) => img.variant === v.id);
+                          if (varImg) setActiveImage(varImg.image_url);
+                        }}
                         className={`px-3 py-2 rounded-lg border text-sm font-medium transition ${
                           active
                             ? "border-brand-600 bg-brand-50 text-brand-700"
