@@ -91,3 +91,18 @@ class TestAdminFullManagement:
             res = self.client.post(f"/api/v1/admin/sub-orders/{sub.id}/transition/", {"status": st, **extra}, format="json")
             assert res.status_code == status.HTTP_200_OK
             assert res.data["status"] == st
+
+    def test_admin_can_manage_site_settings_header_and_footer(self):
+        self.client.force_authenticate(user=self.admin)
+        patch = self.client.patch(
+            "/api/v1/admin/cms/site-settings/",
+            {"site_name": "NovaStore", "announcement_text": "Mega Sale Live!"},
+            format="json",
+        )
+        assert patch.status_code == status.HTTP_200_OK
+
+        self.client.force_authenticate(user=None)
+        pub = self.client.get("/api/v1/cms/site-settings/")
+        assert pub.status_code == status.HTTP_200_OK
+        assert pub.data["site_name"] == "NovaStore"
+        assert pub.data["announcement_text"] == "Mega Sale Live!"

@@ -31,6 +31,7 @@ import AdminOrdersRefundsPage from "./pages/admin/AdminOrdersRefundsPage";
 import AdminCommissionsPage from "./pages/admin/AdminCommissionsPage";
 import AdminCouponsPage from "./pages/admin/AdminCouponsPage";
 import AdminBannersPage from "./pages/admin/AdminBannersPage";
+import AdminSiteSettingsPage from "./pages/admin/AdminSiteSettingsPage";
 import AdminAuditLogsPage from "./pages/admin/AdminAuditLogsPage";
 
 function Placeholder({ title }) {
@@ -142,6 +143,7 @@ export default function App() {
         <Route path="orders" element={<AdminOrdersRefundsPage />} />
         <Route path="coupons" element={<AdminCouponsPage />} />
         <Route path="banners" element={<AdminBannersPage />} />
+        <Route path="site-settings" element={<AdminSiteSettingsPage />} />
         <Route path="commissions" element={<AdminCommissionsPage />} />
         <Route path="audit-logs" element={<AdminAuditLogsPage />} />
       </Route>

@@ -34,6 +34,9 @@ export default function AdminLayout() {
           <Link to="/admin/banners" className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800">
             Homepage Banners
           </Link>
+          <Link to="/admin/site-settings" className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800">
+            Header & Footer
+          </Link>
           <Link to="/admin/commissions" className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800">
             Commissions
           </Link>
